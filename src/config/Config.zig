@@ -2559,8 +2559,8 @@ keybind: Keybinds = .{},
 ///
 /// The tmux dashboard (File > tmux > Dashboard) can show it again.
 ///
-/// Only supported on macOS.
-@"tmux-hide-host": bool = false,
+/// Only supported on macOS. On by default in this copy of the fork.
+@"tmux-hide-host": bool = true,
 
 /// How many lines of each pane's scrollback to read from a tmux control
 /// mode session (`tmux -CC`).
