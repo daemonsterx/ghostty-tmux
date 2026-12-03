@@ -127,7 +127,12 @@ jobs:
       # runner images do not include it.
       - name: Install Metal Toolchain
         if: steps.release.outputs.exists == 'false'
-        run: sudo xcodebuild -downloadComponent MetalToolchain
+        # Without sudo: a root download mounts the toolchain for root only,
+        # and the build (as runner) then reports it missing.
+        run: |
+          xcodebuild -downloadComponent MetalToolchain
+          echo 'kernel void k(device float *a [[buffer(0)]]) { a[0] = 1; }' > "$RUNNER_TEMP/t.metal"
+          xcrun -sdk macosx metal -c "$RUNNER_TEMP/t.metal" -o "$RUNNER_TEMP/t.air"
 
       - name: Install gettext
         if: steps.release.outputs.exists == 'false'
