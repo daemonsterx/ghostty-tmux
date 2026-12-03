@@ -143,6 +143,14 @@ jobs:
         if: steps.release.outputs.exists == 'false'
         run: zig build -Doptimize=ReleaseFast -Dxcframework-target=native --summary all
 
+      # zig build prints only "CompileSwift ... failed"; rerun xcodebuild to show why.
+      - name: Show Swift errors
+        if: failure() && steps.release.outputs.exists == 'false'
+        run: |
+          cd macos
+          xcodebuild -target Ghostty -configuration ReleaseLocal -arch x86_64 2>&1 \
+            | grep -E ': error:' -A3 | head -80 || true
+
       - name: Import signing certificate
         if: steps.release.outputs.exists == 'false'
         id: cert
