@@ -61,7 +61,7 @@ concurrency:
 jobs:
   build:
     if: >-
-      github.repository == 'eliasfloreteng/ghostty-tmux' &&
+      github.repository == 'daemonsterx/ghostty-tmux' &&
       (github.event_name != 'workflow_run' ||
        github.event.workflow_run.conclusion == 'success')
     # macos-26 images ship Xcode 26, which main requires (see HACKING.md).
@@ -131,11 +131,10 @@ jobs:
         if: steps.release.outputs.exists == 'false'
         run: which msgfmt || brew install gettext
 
-      # Native (arm64) only: the fork is built for Apple silicon Macs, and
-      # skipping the x86_64 and iOS slices halves the build.
+      # Universal (arm64 + x86_64): this copy targets an Intel Mac too.
       - name: Build Ghostty.app
         if: steps.release.outputs.exists == 'false'
-        run: zig build -Doptimize=ReleaseFast -Dxcframework-target=native --summary all
+        run: zig build -Doptimize=ReleaseFast -Dxcframework-target=universal --summary all
 
       - name: Import signing certificate
         if: steps.release.outputs.exists == 'false'
@@ -269,7 +268,7 @@ jobs:
             signing="Signed as $IDENTITY."
           fi
           if plist SUFeedURL > /dev/null; then
-            updates="It updates itself to the latest build of \`main\` (Check for Updates…, or the \`auto-update\` option)."
+            updates="It updates itself to the latest build of \`main\` (Check for Updatesâ¦, or the \`auto-update\` option)."
           else
             updates="It does not update itself: this build was made without an update key."
           fi
