@@ -65,8 +65,9 @@ jobs:
       (github.event_name != 'workflow_run' ||
        github.event.workflow_run.conclusion == 'success')
     # macos-26 images ship Xcode 26, which main requires (see HACKING.md).
-    # macos-26 runners were not acquired (capacity); macos-15 also ships Xcode 26.
-    runs-on: macos-15
+    # This account never gets arm64 macOS runners; the Intel image ships
+    # Xcode 26 and builds the x86_64 app natively.
+    runs-on: macos-15-intel
     timeout-minutes: 120
     env:
       # Secrets cannot be tested in a step's `if`, so expose whether they
@@ -132,10 +133,10 @@ jobs:
         if: steps.release.outputs.exists == 'false'
         run: which msgfmt || brew install gettext
 
-      # Universal (arm64 + x86_64): this copy targets an Intel Mac too.
+      # Native on the Intel runner: an x86_64 app for an Intel Mac.
       - name: Build Ghostty.app
         if: steps.release.outputs.exists == 'false'
-        run: zig build -Doptimize=ReleaseFast -Dxcframework-target=universal --summary all
+        run: zig build -Doptimize=ReleaseFast -Dxcframework-target=native --summary all
 
       - name: Import signing certificate
         if: steps.release.outputs.exists == 'false'
