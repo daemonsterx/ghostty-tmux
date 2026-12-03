@@ -241,7 +241,7 @@ class TmuxWindowManager {
                     controller.surfaceTree = tree
                     keepFocusInWindow(window, of: entry, host: host)
                 }
-                setTitleMarks(controller, window, session: action.sessionName)
+                setTitleMarks(controller, window, session: hostView.tmuxHostLabel.map { "\($0): \(action.sessionName)" } ?? action.sessionName)
                 entry.isActive = window.active
                 followActivePane(window, of: entry, host: host)
                 continue
@@ -303,7 +303,7 @@ class TmuxWindowManager {
                 initialFocus: window.activePaneId.flatMap { panes[Key(host: host, id: $0)]?.value })
             controller.isTmuxWindow = true
             controller.tmuxStatus = statuses[host]
-            setTitleMarks(controller, window, session: action.sessionName)
+            setTitleMarks(controller, window, session: hostView.tmuxHostLabel.map { "\($0): \(action.sessionName)" } ?? action.sessionName)
 
             let entry = WindowEntry(controller: controller)
             entry.isActive = window.active
