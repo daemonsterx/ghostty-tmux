@@ -409,6 +409,12 @@ class TmuxWindowManager {
             noticeTarget(hostedBy: hostView).showTransientNotice("tmux: \(notice.text)")
 
         case .commandError:
+            // Closing a split or tab races the commands still aimed at it,
+            // and tmux answers those with "can't find pane/window". The
+            // close itself worked, so these say nothing worth a red bar.
+            if notice.text.hasPrefix("can't find pane") || notice.text.hasPrefix("can't find window") {
+                return
+            }
             noticeTarget(hostedBy: hostView).showTransientNotice(
                 "tmux: \(notice.text)",
                 level: .error,
