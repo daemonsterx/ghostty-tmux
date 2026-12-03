@@ -241,7 +241,7 @@ class TmuxWindowManager {
                     controller.surfaceTree = tree
                     keepFocusInWindow(window, of: entry, host: host)
                 }
-                setTitleMarks(controller, window)
+                setTitleMarks(controller, window, session: action.sessionName)
                 entry.isActive = window.active
                 followActivePane(window, of: entry, host: host)
                 continue
@@ -303,7 +303,7 @@ class TmuxWindowManager {
                 initialFocus: window.activePaneId.flatMap { panes[Key(host: host, id: $0)]?.value })
             controller.isTmuxWindow = true
             controller.tmuxStatus = statuses[host]
-            setTitleMarks(controller, window)
+            setTitleMarks(controller, window, session: action.sessionName)
 
             let entry = WindowEntry(controller: controller)
             entry.isActive = window.active
@@ -1181,8 +1181,12 @@ class TmuxWindowManager {
     /// same thing.
     private func setTitleMarks(
         _ controller: TerminalController,
-        _ window: Ghostty.Action.TmuxWindows.Window
+        _ window: Ghostty.Action.TmuxWindows.Window,
+        session: String
     ) {
+        if controller.titleSession != session {
+            controller.titleSession = session
+        }
         var marks: [String] = []
         if window.alerts.bell && !(controller.focusedSurface?.bell ?? false) {
             marks.append("🔔")

@@ -117,6 +117,14 @@ class BaseTerminalController: NSWindowController,
         didSet { applyTitleToWindow() }
     }
 
+    /// The tmux session a tmux window belongs to. It goes before the
+    /// window's title, so the Window menu and window switchers name the
+    /// project; the tab keeps the plain title, since every tab of the
+    /// window shares the session.
+    var titleSession: String? {
+        didSet { applyTitleToWindow() }
+    }
+
     /// The last title and bell state published by the focused surface.
     ///
     /// The bell is kept as published rather than read off the surface when
@@ -1005,7 +1013,14 @@ class BaseTerminalController: NSWindowController,
         let title = [titleMarks, titleOverride ?? lastSurfaceTitle]
             .compactMap { $0 }
             .joined(separator: " ")
-        window.title = computeTitle(title: title, bell: lastSurfaceBell)
+        let computed = computeTitle(title: title, bell: lastSurfaceBell)
+        if let session = titleSession, !session.isEmpty {
+            window.title = "\(session) · \(computed)"
+            window.tab.title = computed
+        } else {
+            window.title = computed
+            window.tab.title = nil
+        }
     }
 
     func pwdDidChange(to: URL?) {
