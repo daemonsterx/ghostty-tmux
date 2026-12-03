@@ -6933,6 +6933,15 @@ pub const Keybinds = struct {
             .{ .write_screen_file = .open },
         );
 
+        // This copy of the fork: F12 detaches a tmux control mode session.
+        // Performable, so F12 still reaches programs outside tmux.
+        try self.set.putFlags(
+            alloc,
+            .{ .key = .{ .physical = .f12 }, .mods = .{} },
+            .{ .tmux_detach = {} },
+            .{ .performable = true },
+        );
+
         // Expand Selection
         try self.set.putFlags(
             alloc,
