@@ -256,7 +256,13 @@ extension Ghostty {
         // We need to support being a first responder so that we can get input events
         override var acceptsFirstResponder: Bool { return true }
 
+        /// The host a tmux -CC session in this terminal runs on, from the
+        /// GHOSTTY_TMUX_HOST variable it was created with (Alfred sets it).
+        /// It goes before the session name in tmux window titles.
+        var tmuxHostLabel: String?
+
         init(_ app: ghostty_app_t, baseConfig: SurfaceConfiguration? = nil, uuid: UUID? = nil) {
+            self.tmuxHostLabel = baseConfig?.environmentVariables["GHOSTTY_TMUX_HOST"]
             self.markedText = NSMutableAttributedString()
 
             // Our initial config always is our application wide config.
